@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="GUIDForSimpleCRM:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/GUIDForSimpleCRM_jar</output-path>
+    <root id="archive" name="GUIDForSimpleCRM.jar">
+      <element id="module-output" name="GUIDForSimpleCRM" />
+    </root>
+  </artifact>
+</component>

@@ -1,146 +1,113 @@
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel; // NEW: Required for the table
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
-/**
- * A simple GUI-based Customer Relationship Management (CRM) application.
- * This version uses the Java Swing library to create a graphical interface
- * for managing customer records.
- */
 public class GUICRMApp extends JFrame {
 
-    // Main list to store all Customer objects.
     private List<Customer> customers = new ArrayList<>();
-
-    // A simple counter for generating unique customer IDs.
     private static int nextId = 1;
+    private static final String FILE_NAME = "customers.csv";
 
-    // GUI components for the input form.
-    private JTextField nameField;
-    private JTextField emailField;
-    private JTextField phoneField;
+    private JTextField nameField, emailField, phoneField;
 
-    // GUI component for displaying customer records.
-    private JTextArea displayArea;
+    // NEW: Table components instead of JTextArea
+    private JTable customerTable;
+    private DefaultTableModel tableModel;
 
-    /**
-     * Constructor for the GUI application. Sets up the main window and all components.
-     */
     public GUICRMApp() {
-        // Set the title of the window.
-        setTitle("Simple GUI CRM");
-        // Set the size of the window.
+        setTitle("Professional Java CRM");
         setSize(800, 600);
-        // Set the default close operation.
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        // Center the window on the screen.
         setLocationRelativeTo(null);
-        // Use a BorderLayout for the main frame.
+
+        // Use BorderLayout to organize the screen regions
         setLayout(new BorderLayout(10, 10));
 
-        // Create the top panel for the input form.
-        JPanel inputPanel = createInputPanel();
-        // Create the center panel for displaying customers.
-        JPanel displayPanel = createDisplayPanel();
-        // Create the bottom panel for action buttons.
-        JPanel buttonPanel = createButtonPanel();
+        // Load data first
+        loadFromCSV();
 
-        // Add the panels to the main frame.
-        add(inputPanel, BorderLayout.NORTH);
-        add(displayPanel, BorderLayout.CENTER);
-        add(buttonPanel, BorderLayout.SOUTH);
+        // Add panels to the frame
+        add(createInputPanel(), BorderLayout.NORTH);
+        add(createDisplayPanel(), BorderLayout.CENTER);
+        add(createButtonPanel(), BorderLayout.SOUTH);
+
+        // Populate the table with loaded data
+        refreshTable();
     }
 
-    /**
-     * Creates and returns the input form panel.
-     * @return The JPanel containing the input fields.
-     */
     private JPanel createInputPanel() {
-        JPanel panel = new JPanel(new GridLayout(3, 2, 5, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Customer Details"));
+        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+        panel.setBorder(BorderFactory.createTitledBorder("Customer Registration"));
 
-        // Initialize input fields.
+        // Adding padding around the input area
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(10, 10, 10, 10),
+                panel.getBorder()
+        ));
+
         nameField = new JTextField();
         emailField = new JTextField();
         phoneField = new JTextField();
 
-        // Add labels and fields to the panel.
-        panel.add(new JLabel("Name:"));
-        panel.add(nameField);
-        panel.add(new JLabel("Email:"));
-        panel.add(emailField);
-        panel.add(new JLabel("Phone:"));
-        panel.add(phoneField);
+        panel.add(new JLabel("Full Name:")); panel.add(nameField);
+        panel.add(new JLabel("Email Address:")); panel.add(emailField);
+        panel.add(new JLabel("Phone Number:")); panel.add(phoneField);
 
         return panel;
     }
 
     /**
-     * Creates and returns the panel for displaying customer records.
-     * @return The JPanel containing the display area.
+     * Creates a JTable to display customer data professionally.
      */
     private JPanel createDisplayPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Customer List"));
+        panel.setBorder(BorderFactory.createTitledBorder("Customer Database"));
 
-        // Initialize the text area and wrap it in a scroll pane.
-        displayArea = new JTextArea();
-        displayArea.setEditable(false);
-        JScrollPane scrollPane = new JScrollPane(displayArea);
+        // Define column headers
+        String[] columns = {"ID", "Name", "Email", "Phone"};
 
+        // Initialize the model (0 rows to start)
+        tableModel = new DefaultTableModel(columns, 0);
+        customerTable = new JTable(tableModel);
+
+        // Prevent users from editing the cells directly by double-clicking
+        customerTable.setDefaultEditor(Object.class, null);
+
+        // Put the table inside a JScrollPane so it can handle many records
+        JScrollPane scrollPane = new JScrollPane(customerTable);
         panel.add(scrollPane, BorderLayout.CENTER);
 
         return panel;
     }
 
-    /**
-     * Creates and returns the panel with the action buttons.
-     * @return The JPanel containing the buttons.
-     */
     private JPanel createButtonPanel() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
 
-        // Create buttons and add action listeners to them.
         JButton addButton = new JButton("Add Customer");
         addButton.addActionListener(e -> addCustomer());
-
-        JButton viewButton = new JButton("View All Customers");
-        viewButton.addActionListener(e -> viewCustomers());
 
         JButton clearButton = new JButton("Clear Form");
         clearButton.addActionListener(e -> clearForm());
 
-        // Add buttons to the panel.
+        JButton deleteButton = new JButton("Delete Selected");
+        deleteButton.addActionListener(e -> deleteCustomer());
+        panel.add(deleteButton);
+
         panel.add(addButton);
-        panel.add(viewButton);
         panel.add(clearButton);
 
         return panel;
     }
 
-    /**
-     * The main entry point of the application.
-     */
-    public static void main(String[] args) {
-        // Use a SwingUtilities.invokeLater to ensure the GUI is created on the Event Dispatch Thread (EDT).
-        SwingUtilities.invokeLater(() -> {
-            GUICRMApp app = new GUICRMApp();
-            app.setVisible(true); // Make the window visible.
-        });
-    }
-
-    /**
-     * Adds a new customer based on the input fields.
-     */
     private void addCustomer() {
         String name = nameField.getText();
         String email = emailField.getText();
         String phone = phoneField.getText();
 
-        // Simple validation to ensure all fields are filled.
         if (name.isEmpty() || email.isEmpty() || phone.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please fill in all fields.", "Input Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -148,41 +115,83 @@ public class GUICRMApp extends JFrame {
 
         Customer newCustomer = new Customer(nextId++, name, email, phone);
         customers.add(newCustomer);
-        JOptionPane.showMessageDialog(this, "Customer added successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
 
-        // Clear the form after adding a customer.
+        saveToCSV();
+        refreshTable(); // Update the table view
         clearForm();
-        // Update the display area.
-        viewCustomers();
+        JOptionPane.showMessageDialog(this, "Customer added!");
     }
 
-    /**
-     * Displays all customers in the display area.
-     */
-    private void viewCustomers() {
-        if (customers.isEmpty()) {
-            displayArea.setText("No customers found.");
+    private void deleteCustomer() {
+        int selectedRow = customerTable.getSelectedRow();
+        if (selectedRow != -1) {
+            // Remove from the ArrayList using the index from the table
+            customers.remove(selectedRow);
+            // Update the file and the UI
+            saveToCSV();
+            refreshTable();
+            JOptionPane.showMessageDialog(this, "Customer deleted.");
         } else {
-            StringBuilder sb = new StringBuilder();
-            customers.forEach(customer -> sb.append(customer).append("\n"));
-            displayArea.setText(sb.toString());
+            JOptionPane.showMessageDialog(this, "Please select a row to delete.");
         }
     }
 
     /**
-     * Clears all the input fields in the form.
+     * Refreshes the JTable by clearing it and re-adding all customers from the list.
      */
+    private void refreshTable() {
+        // Clear all existing rows in the table model
+        tableModel.setRowCount(0);
+
+        // Add each customer as a new row
+        for (Customer c : customers) {
+            Object[] row = {c.getId(), c.getName(), c.getEmail(), c.getPhone()};
+            tableModel.addRow(row);
+        }
+    }
+
+    private void saveToCSV() {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME))) {
+            for (Customer c : customers) {
+                writer.println(c.getId() + "," + c.getName() + "," + c.getEmail() + "," + c.getPhone());
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void loadFromCSV() {
+        File file = new File(FILE_NAME);
+        if (!file.exists()) return;
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+                String[] parts = scanner.nextLine().split(",");
+                if (parts.length == 4) {
+                    int id = Integer.parseInt(parts[0]);
+                    customers.add(new Customer(id, parts[1], parts[2], parts[3]));
+                    if (id >= nextId) nextId = id + 1;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private void clearForm() {
         nameField.setText("");
         emailField.setText("");
         phoneField.setText("");
     }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new GUICRMApp().setVisible(true));
+    }
 }
 
 /**
  * A simple data class representing a Customer.
- * This class is a "Plain Old Java Object" (POJO) with fields,
- * a constructor, and standard getters and setters.
+ * This class must be present for the GUICRMApp to recognize 'Customer' objects.
  */
 class Customer {
     private int id;
@@ -197,15 +206,11 @@ class Customer {
         this.phone = phone;
     }
 
-    // Getters and Setters for the customer fields.
+    // Getters are required for the JTable to pull data
     public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
     public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
     public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
 
     @Override
     public String toString() {
