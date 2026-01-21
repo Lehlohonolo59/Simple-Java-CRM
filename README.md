@@ -12,3 +12,8 @@ This is a simple, graphical Customer Relationship Management (CRM) application b
 
 * **Java:** The core programming language.
 * **Swing:** A Java library for building graphical user interfaces.
+
+### Application Preview
+![SimpleJavaCRM.png](Images/SimpleJavaCRM.png)
+![SimpleJavaCRM(1).png](Images/SimpleJavaCRM%281%29.png)
+![SimpleJavaCRM(2).png](Images/SimpleJavaCRM%282%29.png)
