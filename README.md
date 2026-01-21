@@ -2,18 +2,25 @@
 
 This is a simple, graphical Customer Relationship Management (CRM) application built in Java. It provides a basic interface for managing customer information, including adding new records and viewing a list of existing customers.
 
-## ✨ Features
+## Features
 
-* **Add Customer:** Easily add new customer records with a name, email, and phone number.
-* **View All Customers:** See a complete list of all customers currently stored in the application.
-* **Graphical Interface:** A user-friendly GUI built with Java Swing.
+* **Data Persistence**: Records are saved to a `customers.csv` file, ensuring data is kept even after the application is closed.
+* **Professional Table View**: Utilizes `JTable` for a clean, organized, and spreadsheet-like display of customer information.
+* **Full CRUD Operations**: Users can add new customers and delete existing records directly from the interface.
+* **Input Validation**: Ensures all fields (Name, Email, Phone) are populated before saving.
 
-## 💻 Technologies Used
+## Technologies Used
 
-* **Java:** The core programming language.
-* **Swing:** A Java library for building graphical user interfaces.
+* **Java**: Core logic and object-oriented structure.
+* **Swing**: Graphical user interface components.
+* **File I/O**: For CSV-based data storage and retrieval.
 
 ### Application Preview
 ![SimpleJavaCRM.png](Images/SimpleJavaCRM.png)
-![SimpleJavaCRM(1).png](Images/SimpleJavaCRM%281%29.png)
-![SimpleJavaCRM(2).png](Images/SimpleJavaCRM%282%29.png)
+
+## How to Run the App
+You can run this application without needing an IDE like IntelliJ:
+
+1. Navigate to the `out/artifacts/GUIDForSimpleCRM_jar/` folder.
+2. Double-click **`GUIDForSimpleCRM.jar`**.
+3. Ensure the `customers.csv` file remains in the same directory to keep your data synchronized.
